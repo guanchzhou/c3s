@@ -6,6 +6,8 @@ const panic_hook = @import("panic_hook.zig");
 const runtime = @import("core/runtime.zig");
 const sys = @import("core/sys.zig");
 const task15 = @import("task15_diagnostics.zig");
+const DuckDbService = @import("services/DuckDbService.zig").DuckDbService;
+const duckdb_service = @import("services/DuckDbService.zig");
 const posix = std.posix;
 
 /// Suppress debug/info spam from dependencies on stderr; c3s logs to file.
@@ -43,6 +45,35 @@ pub fn main(init: std.process.Init) !void {
     };
     if (config.task15_preflight) {
         task15.printPreflight();
+        return;
+    }
+    if (config.sql_query) |sql| {
+        const format = duckdb_service.OutputFormat.parse(config.sql_format) orelse {
+            std.debug.print("c3s sql: unsupported format '{s}' (expected table, json, csv, markdown, or jsonl)\n", .{config.sql_format});
+            std.process.exit(1);
+        };
+        var svc = DuckDbService.init(allocator);
+        defer svc.deinit();
+        if (!svc.available()) {
+            std.debug.print("c3s sql: {s}\n", .{duckdb_service.missing_hint});
+            std.process.exit(1);
+        }
+        var res = (if (config.sql_input) |input_path|
+            svc.queryFile(input_path, sql, .{ .format = format })
+        else
+            svc.query(sql, .{ .format = format })) catch |err| {
+            std.debug.print("c3s sql failed: {t}\n", .{err});
+            std.process.exit(1);
+        };
+        defer res.deinit(allocator);
+
+        if (res.stdout.len > 0) {
+            std.Io.File.stdout().writeStreamingAll(init.io, res.stdout) catch {};
+        }
+        if (res.stderr.len > 0) {
+            std.Io.File.stderr().writeStreamingAll(init.io, res.stderr) catch {};
+        }
+        if (!res.ok) std.process.exit(res.exit_code);
         return;
     }
     if (config.task15_generate_manifest) {

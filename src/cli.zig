@@ -35,6 +35,9 @@ pub const Config = struct {
     task15_live: bool = false,
     task15_manifest_path: ?[]const u8 = null,
     task15_generate_manifest: bool = false,
+    sql_query: ?[]const u8 = null,
+    sql_input: ?[]const u8 = null,
+    sql_format: []const u8 = "table",
     unknown_argument_seen: bool = false,
 
     pub fn kubectlOverrides(self: *const Config) kubectl_flags.Overrides {
@@ -97,6 +100,23 @@ pub fn parseArgs(args_src: std.process.Args, allocator: std.mem.Allocator) !Conf
             config.task15_preflight = true;
         } else if (std.mem.eql(u8, arg, "task15-manifest")) {
             config.task15_generate_manifest = true;
+        } else if (std.mem.eql(u8, arg, "sql")) {
+            // Parse `c3s sql <SQL> [--input <path>] [--format table|json|csv|markdown|jsonl]`.
+            while (args.next()) |sub_arg| {
+                if (std.mem.eql(u8, sub_arg, "--input") or std.mem.eql(u8, sub_arg, "-i")) {
+                    config.sql_input = args.next() orelse return error.MissingValue;
+                } else if (std.mem.eql(u8, sub_arg, "--format") or std.mem.eql(u8, sub_arg, "-f")) {
+                    config.sql_format = args.next() orelse return error.MissingValue;
+                } else if (std.mem.eql(u8, sub_arg, "--help") or std.mem.eql(u8, sub_arg, "-h")) {
+                    printHelp();
+                    std.process.exit(0);
+                } else if (config.sql_query == null) {
+                    config.sql_query = sub_arg;
+                } else {
+                    return error.InvalidValue;
+                }
+            }
+            if (config.sql_query == null) return error.MissingValue;
         } else if (std.mem.eql(u8, arg, "--all-namespaces") or std.mem.eql(u8, arg, "-A")) {
             config.all_namespaces = true;
         } else if (std.mem.eql(u8, arg, "--context")) {
@@ -203,6 +223,7 @@ fn printHelp() void {
         \\
         \\Available Commands:
         \\  info        List C3S configurations info
+        \\  sql         Run DuckDB SQL over local JSON/CSV/Parquet/NDJSON snapshots
         \\  version     Print version/build info
         \\
         \\Flags:

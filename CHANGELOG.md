@@ -15,6 +15,16 @@ The release workflow extracts the section matching the git tag (`vX.Y.Z` →
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-01
+
+### Added
+
+- Added `DuckDbService` wrapping `klient.duckdb.DuckDbCli` for ad-hoc SQL
+  analytics over exported Kubernetes JSON/CSV/Parquet/NDJSON snapshots and
+  tabular `c3s` view rows (`queryTableRows`), without linking `libduckdb`.
+- Added the `c3s sql <SQL> [--input <path>] [--format table|json|csv|markdown|jsonl]`
+  subcommand to run DuckDB SQL directly from the CLI.
+
 ## [0.5.2] - 2026-11-25
 
 ### Security
