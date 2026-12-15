@@ -14,13 +14,6 @@ concurrency:
 permissions:
   contents: read
 
-# c3s has two PATH dependencies declared in build.zig.zon:
-#   .klient          -> ../zig-klient        (github.com/guanchzhou/zig-klient, PUBLIC)
-#   .kubectl_traffic -> ../kubectl-traffic   (github.com/guanchzhou/kubectl-traffic, PUBLIC)
-# A bare checkout of c3s has neither sibling on disk, so `zig build` would fail
-# for lack of the path deps. We clone both siblings (both public, plain HTTPS,
-# no credentials) next to the checkout before building.
-#
 # This repo is public (same as threemf / zig-klient), so Actions minutes are
 # free. PRs still run on Ubuntu only; macOS is reserved for main so a PR does
 # not wait on a macOS runner.
@@ -41,8 +34,6 @@ jobs:
           echo "$ZIG_SHA  zig.tar.xz" | shasum -a 256 -c -
           tar -xf zig.tar.xz
           echo "$PWD/zig-x86_64-linux-0.17.0" >> "$GITHUB_PATH"
-      # The tree is fmt-clean; this only checks formatting and never builds, so
-      # no sibling checkout is needed here.
       - name: Check formatting
         run: zig fmt --check src/ tests/ build.zig build.zig.zon
 
@@ -53,11 +44,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Clone sibling dependencies
-        run: |
-          cd "$(dirname "$GITHUB_WORKSPACE")"
-          git clone --depth 1 https://github.com/guanchzhou/zig-klient zig-klient
-          git clone --depth 1 https://github.com/guanchzhou/kubectl-traffic kubectl-traffic
       - name: Install Zig 0.17.0
         env:
           ZIG_URL: https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz
@@ -83,11 +69,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Clone sibling dependencies
-        run: |
-          cd "$(dirname "$GITHUB_WORKSPACE")"
-          git clone --depth 1 https://github.com/guanchzhou/zig-klient zig-klient
-          git clone --depth 1 https://github.com/guanchzhou/kubectl-traffic kubectl-traffic
       - name: Install Zig 0.17.0
         env:
           ZIG_URL: https://ziglang.org/download/0.17.0/zig-aarch64-macos-0.17.0.tar.xz

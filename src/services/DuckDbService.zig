@@ -181,7 +181,9 @@ test "DuckDbService queryTableRows drives stub binary end to end" {
         .sub_path = stub_path,
         .data =
         \\#!/bin/sh
-        \\printf 'format=%s\nsql=%s\n' "$3" "$5"
+        \\printf 'format=%s\nsql=' "$4"
+        \\cat "$6"
+        \\printf '\n'
         \\exit 0
         \\
         ,
