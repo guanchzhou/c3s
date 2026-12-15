@@ -4,11 +4,10 @@ on:
   push:
     tags: ["v*"]
 
-# Same sibling-checkout rule as ci.yml: build.zig.zon PATH-deps zig-klient and
-# kubectl-traffic, both public. Zig cross-compiles all four release targets
-# from Ubuntu so a tag does not spend macOS minutes; that includes libcurl,
-# nghttp2, mbedTLS and zlib, which zig-klient fetches as pinned source tarballs
-# and the build compiles for each target. The binaries link only libc.
+# Zig cross-compiles all four release targets from Ubuntu so a tag does not
+# spend macOS minutes; that includes libcurl, nghttp2, mbedTLS and zlib, which
+# zig-klient fetches as pinned source tarballs and the build compiles for each
+# target. The binaries link only libc.
 permissions:
   contents: read
 
@@ -43,12 +42,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Clone sibling dependencies
-        run: |
-          cd "$(dirname "$GITHUB_WORKSPACE")"
-          git clone --depth 1 https://github.com/guanchzhou/zig-klient zig-klient
-          git clone --depth 1 https://github.com/guanchzhou/kubectl-traffic kubectl-traffic
 
       - name: Install Zig 0.17.0
         env:

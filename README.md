@@ -135,9 +135,7 @@ cd c3s
 zig build
 ```
 
-> c3s depends on two sibling packages via relative paths in `build.zig.zon`:
-> `../zig-klient` (the Kubernetes client) and `../kubectl-traffic` (the traffic
-> view). Check them out next to the c3s directory before building.
+Dependencies (`zig-klient` and `kubectl-traffic`) are fetched automatically by Zig from `build.zig.zon`.
 
 ### **Run**
 

@@ -5,10 +5,12 @@
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .klient = .{
-            .path = "../zig-klient",
+            .url = "https://github.com/guanchzhou/zig-klient/archive/e115603f88cfd972cdc2127c27e3ac0b1847d6f0.tar.gz",
+            .hash = "zig_klient-0.11.0-h5gJXkJDIwDCpMnloGMUzgJgaVxCwJ2wvc72E_I8EZmx",
         },
         .kubectl_traffic = .{
-            .path = "../kubectl-traffic",
+            .url = "https://github.com/guanchzhou/kubectl-traffic/archive/319d872f9cb8bc31381d5ff9dda3691c47ad9a5c.tar.gz",
+            .hash = "kubectl_traffic-0.2.1-HO3h3Y_5AQAfVLk4tPKMCoWh7gZi_gfH9ZPLuiR_Lxmj",
         },
     },
     .paths = .{
